@@ -1,4 +1,4 @@
-# WSHWTest V0.2.2 (20250804)
+# WSHWTest V0.2.3 (20261226)
 
 Hardware test suite for WonderSwan
 These descriptions are my interpretation of what is happening, that doesn't mean this is actualy what is happening, I'm open to pull requests for both code and interpretations of how things work.
@@ -63,7 +63,7 @@ This turns on the Star icon and sleep mode for the LCD, turns off all interrupts
 It waits for a KEY interrupt and then disables LCD sleep & star icon.
 Key interrupt seem to always happen on row 0x90.
 
-### IO Startup Values
+## IO Startup Values
 
 ASWAN IO Registers:
 
@@ -204,3 +204,13 @@ Sphinx2 IO Registers:
 0xB1 = rnd (0xe0?)
 0xB2-0xBF = 0
 ```
+
+## Credits
+
+Fredrik Ahlström
+
+<https://bsky.app/profile/therealflubba.bsky.social>
+
+<https://www.github.com/FluBBaOfWard>
+
+X/Twitter @TheRealFluBBa

@@ -645,6 +645,7 @@ writeStartRegs:
 
 	call checkKeyInput
 
+; Write out all IO registers
 	mov al, 10
 	int 0x10
 	mov al, 10
@@ -671,11 +672,64 @@ writeStartRegs:
 	jnz .b1
 
 	cmp bp, 0xC0
-	jz .end
+	jz .ioEnd
 	call checkKeyInput
 	mov dx, 0x40
 	jmp .b1
-.end:
+.ioEnd:
+
+	in al, SYSTEM_CTRL1
+	test al, 0x02			; Color model?
+	jnz .isColor
+	ret
+.isColor:
+
+	call checkKeyInput
+
+	in al, SYSTEM_CTRL2
+	or al, VMODE_COLOR
+	out SYSTEM_CTRL2, al
+	xor ax, ax
+	mov [ss:0xFE02], ax
+
+; Write out the last 0x80 bytes of RAM
+	mov al, 10
+	int 0x10
+	mov al, 10
+	int 0x10
+
+	mov dx, 0x80
+	mov bp, 0xFF80
+.loop1:
+	mov ax, bp
+	call printHexW
+	mov al, ':'
+	int 0x10
+	mov cx, 8
+	jmp .c0
+.loop0:
+	mov al, ' '
+	int 0x10
+.c0:
+	mov al, [ss:bp]
+	call printHexB
+	add bp, 1
+	loop .loop0
+	sub dx, 8
+	jnz .loop1
+
+	mov al, 0
+	mov cx, 0x80
+	mov bp, 0xFF80
+.loop2:
+	mov [ss:bp], al
+	add bp, 1
+	loop .loop2
+
+	in al, SYSTEM_CTRL2
+	and al, ~VMODE_COLOR
+	out SYSTEM_CTRL2, al
+
 	ret
 
 ;-----------------------------------------------------------------------------
@@ -2824,7 +2878,7 @@ prepareData:
 alphabet: db "ABCDEFGHIJKLMNOPQRSTUVWXYZ!", 10, 0
 alphabet2: db "abcdefghijklmnopqrstuvwxyz.,", 10, 0
 
-headLineStr: db " WonderSwan HW Test 20250804", 10, 0
+headLineStr: db " WonderSwan HW Test 20261226", 10, 0
 
 menuShowRegistersStr: db "  ShowStartup Registers.", 10, 0
 menuTestAllStr: db "  Test All.",10 , 0
@@ -2925,7 +2979,7 @@ postFlagStr: db "PostF: ", 0
 hexPrefixStr: db " 0x", 0
 fHexPrefixStr: db " F:0x", 0
 
-author: db "Written by Fredrik Ahlström, 2023-2025"
+author: db "Written by Fredrik Ahlström, 2023-2026"
 
 	ROM_HEADER initialize, CODESEGMENT, RH_WS_COLOR, RH_ROM_4MBITS, RH_NO_SRAM, RH_HORIZONTAL
 

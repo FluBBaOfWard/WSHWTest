@@ -98,7 +98,7 @@ SECTION header start=0xFFFF0
 	dw	0x0000	; Checksum
 %endmacro
 
-%macro	PADDING	1	; Number of Segment
+%macro	PADDING	1	; Segment count
 	times	(%1*64*1024) db 0xFF
 %endmacro
 
@@ -258,7 +258,7 @@ SND_OUT_STEREO	equ	0x08
 %define	SND_OUT_VOLUME(a)	((a & 0x03) << 1)
 
 IOw_SND_RANDOM	equ	0x92
-IO_SND_CH2_SMP	equ	0x94	; Ch2 Voice Sample 8 bits unsigned
+IO_SND_CH2_SMP	equ	0x94	; Ch2 Voice Sample volume
 
 IO_SND_TEST		equ 0x95
 SND_TEST_FAST_SWEEP	equ 0x02
